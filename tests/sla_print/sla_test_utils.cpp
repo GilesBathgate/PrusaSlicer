@@ -99,13 +99,13 @@ void test_supports(const std::string          &obj_filename,
     TriangleMesh mesh = load_model(obj_filename);
 
     REQUIRE_FALSE(mesh.empty());
-
+#if USE_OPENVDB
     if (hollowingcfg.enabled) {
         sla::InteriorPtr interior = sla::generate_interior(mesh.its, hollowingcfg);
         REQUIRE(interior);
         mesh.merge(TriangleMesh{sla::get_mesh(*interior)});
     }
-
+#endif
     auto   bb      = mesh.bounding_box();
     double zmin    = bb.min.z();
     double zmax    = bb.max.z();

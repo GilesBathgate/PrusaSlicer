@@ -17,7 +17,9 @@
 #include <libslic3r/CSGMesh/SliceCSGMesh.hpp>
 #include <libslic3r/CSGMesh/VoxelizeCSGMesh.hpp>
 #include <libslic3r/CSGMesh/PerformCSGMeshBooleans.hpp>
+#ifdef USE_OPENVDB
 #include <libslic3r/OpenVDBUtils.hpp>
+#endif
 #include <libslic3r/QuadricEdgeCollapse.hpp>
 #include <libslic3r/ClipperUtils.hpp>
 #include <libslic3r/KDTreeIndirect.hpp>
@@ -193,6 +195,7 @@ SLAPrint::Steps::Steps(SLAPrint *print)
 indexed_triangle_set SLAPrint::Steps::generate_preview_vdb(
     SLAPrintObject &po, SLAPrintObjectStep step)
 {
+#ifdef USE_OPENVDB
     // Empirical upper limit to not get excessive performance hit
     constexpr double MaxPreviewVoxelScale = 12.;
 
@@ -216,6 +219,9 @@ indexed_triangle_set SLAPrint::Steps::generate_preview_vdb(
     its_quadric_edge_collapse(m, 0U, &loss_less_max_error);
 
     return m;
+#else
+    return indexed_triangle_set{};
+#endif
 }
 
 void SLAPrint::Steps::generate_preview(SLAPrintObject &po, SLAPrintObjectStep step)

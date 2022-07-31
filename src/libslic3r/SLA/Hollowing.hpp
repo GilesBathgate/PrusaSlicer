@@ -6,9 +6,11 @@
 #define SLA_HOLLOWING_HPP
 
 #include <libslic3r/TriangleMesh.hpp>
+#ifdef USE_OPENVDB
 #include <libslic3r/OpenVDBUtils.hpp>
-#include <libslic3r/SLA/JobController.hpp>
 #include <libslic3r/CSGMesh/VoxelizeCSGMesh.hpp>
+#endif
+#include <libslic3r/SLA/JobController.hpp>
 #include <stddef.h>
 #include <memory>
 #include <algorithm>
@@ -17,6 +19,8 @@
 #include <utility>
 #include <vector>
 #include <cstddef>
+
+
 
 #include "admesh/stl.h"
 #include "libslic3r/CSGMesh/CSGMesh.hpp"
@@ -51,8 +55,10 @@ using  InteriorPtr = std::unique_ptr<Interior, InteriorDeleter>;
 indexed_triangle_set &      get_mesh(Interior &interior);
 const indexed_triangle_set &get_mesh(const Interior &interior);
 
+#ifdef USE_OPENVDB
 const VoxelGrid & get_grid(const Interior &interior);
 VoxelGrid &get_grid(Interior &interior);
+#endif
 
 struct DrainHole
 {
@@ -100,16 +106,19 @@ constexpr float IsoAtZero = 0.f;
 
 double get_voxel_scale(double mesh_volume, const HollowingConfig &hc);
 
+#ifdef USE_OPENVDB
 InteriorPtr generate_interior(const VoxelGrid &mesh,
                               const HollowingConfig &  = {},
                               const JobController &ctl = {});
+#endif
 
 // Return the maximum possible volume (upper bound) of a csg mesh.
 // Not the exact volume, that would require actually doing the booleans.
 template<class Cont> double csgmesh_positive_maxvolume(const Cont &csg)
 {
-    double mesh_vol = 0;
 
+    double mesh_vol = 0;
+#ifdef USE_OPENVDB
     bool skip = false;
     for (const auto &m : csg) {
         auto op = csg::get_operation(m);
@@ -124,7 +133,7 @@ template<class Cont> double csgmesh_positive_maxvolume(const Cont &csg)
         if (stackop == csg::CSGStackOp::Pop)
             skip = false;
     }
-
+#endif
     return mesh_vol;
 }
 
@@ -133,6 +142,7 @@ InteriorPtr generate_interior(const Range<It>       &csgparts,
                               const HollowingConfig &hc  = {},
                               const JobController   &ctl = {})
 {
+#ifdef USE_OPENVDB
     double mesh_vol = csgmesh_positive_maxvolume(csgparts);
     double voxsc    = get_voxel_scale(mesh_vol, hc);
 
@@ -164,6 +174,9 @@ inline InteriorPtr generate_interior(const indexed_triangle_set &mesh,
     auto csgmesh = std::array{ csg::CSGPart{&mesh} };
 
     return generate_interior(range(csgmesh), hc, ctl);
+#else
+    return nullptr;
+#endif
 }
 
 // Will do the hollowing

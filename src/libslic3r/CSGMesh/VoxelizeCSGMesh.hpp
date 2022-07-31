@@ -9,7 +9,9 @@
 #include <stack>
 
 #include "CSGMesh.hpp"
+#ifdef USE_OPENVDB
 #include "libslic3r/OpenVDBUtils.hpp"
+#endif
 #include "libslic3r/Execution/ExecutionTBB.hpp"
 
 namespace Slic3r { namespace csg {
