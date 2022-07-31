@@ -1,4 +1,6 @@
+#ifdef USE_OPENVDB
 #include <libslic3r/OpenVDBUtils.hpp>
+#endif
 #include "Slic3r/Biz/Algorithms/TriangleMesh.hpp"
 #include <libslic3r/TriangleMeshSlicer.hpp>
 #include <libslic3r/SLA/Hollowing.hpp>
@@ -44,6 +46,7 @@ namespace sla {
 
 struct Interior {
     indexed_triangle_set mesh;
+#ifdef USE_OPENVDB
     VoxelGridPtr gridptr;
 
     double iso_surface = 0.;
@@ -56,6 +59,7 @@ struct Interior {
         if (gridptr)
             Slic3r::reset_accessor(*gridptr);
     }
+#endif
 };
 
 void InteriorDeleter::operator()(Interior *p)
@@ -73,6 +77,7 @@ const indexed_triangle_set &get_mesh(const Interior &interior)
     return interior.mesh;
 }
 
+#ifdef USE_OPENVDB
 const VoxelGrid &get_grid(const Interior &interior)
 {
     return *interior.gridptr;
@@ -83,11 +88,12 @@ VoxelGrid &get_grid(Interior &interior)
     return *interior.gridptr;
 }
 
+
 InteriorPtr generate_interior(const VoxelGrid       &vgrid,
                               const HollowingConfig &hc,
                               const JobController   &ctl)
 {
-    double voxsc    = get_voxel_scale(vgrid);
+
     double offset   = hc.min_thickness;              // world units
     double D        = hc.closing_distance;           // world units
     float  in_range = 1.1f * float(offset + D);      // world units
@@ -132,6 +138,7 @@ InteriorPtr generate_interior(const VoxelGrid       &vgrid,
 
     return interior;
 }
+#endif
 
 indexed_triangle_set to_mesh(const Domain::SLA::DrainHole& hole)
 {
@@ -172,14 +179,17 @@ void cut_drainholes(std::vector<ExPolygons> & obj_slices,
 
 void hollow_mesh(TriangleMesh &mesh, const HollowingConfig &cfg, int flags)
 {
+#ifdef USE_OPENVDB
     InteriorPtr interior = generate_interior(mesh.its, cfg, JobController{});
     if (!interior) return;
 
     hollow_mesh(mesh, *interior, flags);
+#endif
 }
 
 void hollow_mesh(TriangleMesh &mesh, const Interior &interior, int flags)
 {
+#ifdef USE_OPENVDB
     if (mesh.empty() || interior.mesh.empty()) return;
 
     if (flags & hfRemoveInsideTriangles && interior.gridptr)
@@ -192,10 +202,12 @@ void hollow_mesh(TriangleMesh &mesh, const Interior &interior, int flags)
     TriangleMesh inter{construct(std::move(interi))};
 
     mesh.merge(inter);
+#endif
 }
 
 void hollow_mesh(indexed_triangle_set &mesh, const Interior &interior, int flags)
 {
+#ifdef USE_OPENVDB
     if (mesh.empty() || interior.mesh.empty()) return;
 
     if (flags & hfRemoveInsideTriangles && interior.gridptr)
@@ -205,6 +217,7 @@ void hollow_mesh(indexed_triangle_set &mesh, const Interior &interior, int flags
     sla::swap_normals(interi);
 
     Domain::its_merge(mesh, interi);
+#endif
 }
 
 // Get the distance of p to the interior's zero iso_surface. Interior should
@@ -212,9 +225,13 @@ void hollow_mesh(indexed_triangle_set &mesh, const Interior &interior, int flags
 // the model surface.
 static double get_distance_raw(const Vec3f &p, const Interior &interior)
 {
+#ifdef USE_OPENVDB
     assert(interior.gridptr);
 
     return Slic3r::get_distance_raw(p, *interior.gridptr);
+#else
+    return .0;
+#endif
 }
 
 struct TriangleBubble { Vec3f center; double R; };
@@ -223,6 +240,7 @@ struct TriangleBubble { Vec3f center; double R; };
 // triangle is too big to be measured.
 static double get_distance(const TriangleBubble &b, const Interior &interior)
 {
+#ifdef USE_OPENVDB
     double R = b.R;
     double D = 2. * R;
     double Dst = get_distance_raw(b.center, interior);
@@ -231,12 +249,19 @@ static double get_distance(const TriangleBubble &b, const Interior &interior)
            ((Dst - R) < 0. && 2 * R > interior.thickness) ?
                 std::nan("") :
                 Dst - interior.iso_surface;
+#else
+    return 0.;
+#endif
 }
 
 inline double get_distance(const Vec3f &p, const Interior &interior)
 {
+#ifdef USE_OPENVDB
     double d = get_distance_raw(p, interior) - interior.iso_surface;
     return d;
+#else
+    return 0.;
+#endif
 }
 
 template<class T>
@@ -297,6 +322,7 @@ void divide_triangle(const DivFace &face, Fn &&visitor)
 void remove_inside_triangles(indexed_triangle_set &mesh, const Interior &interior,
                              const std::vector<bool> &exclude_mask)
 {
+#ifdef USE_OPENVDB
     enum TrPos { posInside, posTouch, posOutside };
 
     auto &faces       = mesh.indices;
@@ -445,6 +471,9 @@ void remove_inside_triangles(indexed_triangle_set &mesh, const Interior &interio
 
 //    mesh = TriangleMesh{mesh.its};
     //FIXME do we want to repair the mesh? Are there duplicate vertices or flipped triangles?
+#else
+    return;
+#endif
 }
 
 void remove_inside_triangles(TriangleMesh &mesh, const Interior &interior,

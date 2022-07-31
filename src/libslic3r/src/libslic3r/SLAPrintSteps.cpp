@@ -35,9 +35,11 @@
 #include <libslic3r/ElephantFootCompensation.hpp>
 #include <libslic3r/CSGMesh/ModelToCSGMesh.hpp>
 #include <libslic3r/CSGMesh/SliceCSGMesh.hpp>
+#ifdef USE_OPENVDB
 #include <libslic3r/CSGMesh/VoxelizeCSGMesh.hpp>
-#include <libslic3r/CSGMesh/PerformCSGMeshBooleans.hpp>
 #include <libslic3r/OpenVDBUtils.hpp>
+#endif
+#include <libslic3r/CSGMesh/PerformCSGMeshBooleans.hpp>
 #include <libslic3r/ClipperUtils.hpp>
 #include <libslic3r/KDTreeIndirect.hpp>
 //#include <libslic3r/ShortEdgeCollapse.hpp>
@@ -385,6 +387,7 @@ void SLAPrint::Steps::apply_printer_corrections(SLAPrintObject &po, SliceOrigin 
 
 indexed_triangle_set SLAPrint::Steps::generate_preview_vdb(const SLAPrintObject &po)
 {
+#ifdef USE_OPENVDB
     // Empirical upper limit to not get excessive performance hit
     constexpr double MaxPreviewVoxelScale = 12.;
 
@@ -408,6 +411,9 @@ indexed_triangle_set SLAPrint::Steps::generate_preview_vdb(const SLAPrintObject 
     its_quadric_edge_collapse(m, 0U, &loss_less_max_error);
 
     return m;
+#else
+    return indexed_triangle_set{};
+#endif
 }
 
 // Object preview after Assembly, Hollowing and DrillHoles

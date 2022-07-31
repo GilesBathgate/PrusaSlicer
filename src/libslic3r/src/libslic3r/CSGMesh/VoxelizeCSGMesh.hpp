@@ -7,7 +7,9 @@
 #include "Slic3r/Biz/Algorithms/Execution/ExecutionTBB.hpp"
 
 #include "libslic3r/CSGMesh/CSGMesh.hpp"
+#ifdef USE_OPENVDB
 #include "libslic3r/OpenVDBUtils.hpp"
+#endif
 
 namespace Slic3r::csg {
 

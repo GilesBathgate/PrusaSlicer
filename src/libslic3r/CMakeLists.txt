@@ -13,15 +13,15 @@ if(SLIC3R_STATIC)
     set(USE_BLOSC TRUE)
 endif ()
 
-find_package(OpenVDB 5.0 COMPONENTS openvdb)
-if(OpenVDB_FOUND)
-    slic3r_remap_configs(IlmBase::Half RelWithDebInfo Release)
-    slic3r_remap_configs(Blosc::blosc RelWithDebInfo Release)
-else ()
-    message(FATAL_ERROR "OpenVDB could not be found with the bundled find module. "
-                   "You can try to specify the find module location of your "
-                   "OpenVDB installation with the OPENVDB_FIND_MODULE_PATH cache variable.")
-endif ()
+#find_package(OpenVDB 5.0 COMPONENTS openvdb)
+#if(OpenVDB_FOUND)
+#    slic3r_remap_configs(IlmBase::Half RelWithDebInfo Release)
+#    slic3r_remap_configs(Blosc::blosc RelWithDebInfo Release)
+#else ()
+#    message(FATAL_ERROR "OpenVDB could not be found with the bundled find module. "
+#                   "You can try to specify the find module location of your "
+#                   "OpenVDB installation with the OPENVDB_FIND_MODULE_PATH cache variable.")
+#endif ()
 
 set(OpenVDBUtils_SOURCES "")
 if (TARGET OpenVDB::openvdb)
