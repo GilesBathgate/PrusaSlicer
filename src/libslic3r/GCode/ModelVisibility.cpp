@@ -1,5 +1,6 @@
 #include <boost/log/trivial.hpp>
 #include <igl/Hit.h>
+#include <tbb/tbb.h>
 #include <oneapi/tbb/blocked_range.h>
 #include <oneapi/tbb/parallel_for.h>
 #include <cmath>

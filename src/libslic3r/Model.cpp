@@ -30,7 +30,7 @@
 #include <boost/log/trivial.hpp>
 #include <boost/nowide/iostream.hpp>
 
-#include <tbb/concurrent_vector.h>
+#include <tbb/tbb.h>
 
 #include "SVG.hpp"
 #include <Eigen/Dense>
