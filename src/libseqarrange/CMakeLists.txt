@@ -1,19 +1,12 @@
-find_package(Z3 REQUIRED)
-slic3r_remap_configs("z3::libz3" RelWithDebInfo Release)
-
-
+pkg_check_modules(Z3 REQUIRED z3)
 
 add_library(libseqarrange STATIC src/seq_interface.cpp src/seq_preprocess.cpp src/seq_sequential.cpp src/seq_utilities.cpp)
-target_include_directories(libseqarrange PUBLIC include PRIVATE src )
-target_link_libraries(libseqarrange PUBLIC libslic3r PRIVATE z3::libz3)
+target_include_directories(libseqarrange PUBLIC include PRIVATE ${Z3_INCLUDE_DIRS})
+target_link_libraries(libseqarrange PUBLIC libslic3r PRIVATE ${Z3_LIBRARIES})
 
 add_executable(sequential_decimator src/sequential_decimator.cpp)
 target_include_directories(sequential_decimator PRIVATE include)
 target_link_libraries(sequential_decimator PRIVATE libseqarrange)
-
-
-
-
 
 if (SLIC3R_BUILD_TESTS)
     find_package(Catch2 3.8 REQUIRED)
