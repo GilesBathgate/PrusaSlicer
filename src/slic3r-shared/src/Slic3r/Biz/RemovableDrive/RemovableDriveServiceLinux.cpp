@@ -4,7 +4,11 @@
 #include "Slic3r/Log.hpp"
 #include "Slic3r/Assert.hpp"
 #include <fmt/format.h>
-#include <boost/process.hpp>
+
+#include <boost/process/v1/search_path.hpp>
+#include <boost/process/v1/io.hpp>
+#include <boost/process/v1/child.hpp>
+
 
 namespace Slic3r::Biz::RemovableDrive {
 
@@ -18,8 +22,8 @@ bool eject_inner(const boost::filesystem::path& path)
 {
     // there is no usable command in c++ so terminal command is used instead
     // but neither triggers "succesful safe removal messege"
-    boost::process::ipstream istd_err;
-    boost::process::child child(boost::process::search_path("umount"), path.string().c_str(), (boost::process::std_out & boost::process::std_err) > istd_err);
+    boost::process::v1::ipstream istd_err;
+    boost::process::v1::child child(boost::process::v1::search_path("umount"), path.string().c_str(), (boost::process::v1::std_out & boost::process::v1::std_err) > istd_err);
     std::string line;
     while (child.running() && std::getline(istd_err, line)) {
     }
