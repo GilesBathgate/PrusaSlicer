@@ -78,7 +78,7 @@ target_link_libraries(slic3r-base PUBLIC
     slic3r-domain-types
 )
 
-if(NOT EMSCRIPTEN)
+if(NOT ENSCRIPTEN)
 	find_package(libassert REQUIRED)
 	slic3r_remap_configs("libassert::assert;cpptrace::cpptrace" RelWithDebInfo Release)
 	target_link_libraries(slic3r-base PUBLIC libassert::assert)
